@@ -1,0 +1,853 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Game Night for Two</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.75rem; }
+    </style>
+    <style>
+      :root{
+        --bg:#f2ecdb; --bg2:#e9e0c6; --panel:#fdfaf1; --panel2:#f6efdb;
+        --ink:#26301f; --muted:#5f6a52; --line:#d8ccA6; --line2:#c9ba8d;
+        --gold:#a87f14; --gold-soft:#e8d48b;
+        --green:#2e5339; --green2:#3c6b4a;
+        --p1:#b8860b; --p1soft:#f3df9e;
+        --p2:#7c2d3e; --p2soft:#eec9cd;
+        --danger:#9c2b1b; --ok:#2e6b34;
+        --shadow:0 2px 10px rgba(60,50,10,.14);
+        color-scheme:light;
+      }
+      @media (prefers-color-scheme: dark){
+        :root{
+          --bg:#0f150e; --bg2:#0a0f09; --panel:#1b2417; --panel2:#232f1e;
+          --ink:#ece4cd; --muted:#a9b198; --line:#3a4630; --line2:#4a5a3c;
+          --gold:#d9ab2d; --gold-soft:#5c4d17;
+          --green:#7fae8b; --green2:#9cc7a8;
+          --p1:#e3ac1c; --p1soft:#4d3d0d;
+          --p2:#e0707f; --p2soft:#57222c;
+          --danger:#e88; --ok:#9cc7a8;
+          --shadow:0 2px 12px rgba(0,0,0,.5);
+          color-scheme:dark;
+        }
+      }
+      *{ box-sizing:border-box; }
+      html{ -webkit-text-size-adjust:100%; }
+      body{
+        margin:0; color:var(--ink);
+        font-family:"Alegreya Sans", system-ui, sans-serif; font-size:17px; line-height:1.45;
+        background:linear-gradient(180deg, var(--bg) 0%, var(--bg2) 100%);
+        min-height:100vh;
+      }
+      main{ max-width:680px; margin:0 auto; padding:18px 16px 48px; }
+      h1,h2,h3{ font-family:"Cinzel", serif; line-height:1.15; margin:0; }
+      .lede{ color:var(--muted); margin:6px 0 0; }
+      .rule{ height:2px; background:linear-gradient(90deg, transparent, var(--gold), transparent); margin:16px 0 20px; opacity:.7; }
+
+      /* ---------- home ---------- */
+      .game-pick{
+        display:block; width:100%; text-align:left; cursor:pointer;
+        background:var(--panel); border:1.5px solid var(--line2); border-radius:14px;
+        padding:18px; margin:0 0 14px; box-shadow:var(--shadow); color:var(--ink);
+        font:inherit;
+      }
+      .game-pick:active{ transform:scale(.99); }
+      .game-pick h2{ font-size:23px; color:var(--green); }
+      @media (prefers-color-scheme: dark){ .game-pick h2{ color:var(--green2); } }
+      .game-pick p{ margin:6px 0 0; color:var(--muted); }
+      .game-pick .tag{
+        display:inline-block; margin-top:10px; font-size:13.5px; font-weight:700;
+        color:var(--gold); letter-spacing:.04em; text-transform:uppercase;
+      }
+      .howto{ background:var(--panel2); border:1px solid var(--line); border-radius:12px; padding:14px 16px; margin-top:20px; }
+      .howto h3{ font-size:16px; margin-bottom:6px; }
+      .howto p{ margin:4px 0; color:var(--muted); font-size:15.5px; }
+
+      /* ---------- game chrome ---------- */
+      .game-top{ display:flex; align-items:center; gap:10px; margin-bottom:6px; }
+      .game-top h2{ font-size:21px; flex:1; min-width:0; }
+      .btn{
+        font:inherit; font-weight:700; cursor:pointer; border-radius:10px;
+        border:1.5px solid var(--green); background:var(--green); color:#fdfaf1;
+        padding:8px 16px;
+      }
+      @media (prefers-color-scheme: dark){ .btn{ color:#0f150e; } }
+      .btn.secondary{ background:transparent; color:var(--green); }
+      @media (prefers-color-scheme: dark){ .btn.secondary{ color:var(--green2); border-color:var(--green2); } }
+      .btn.ghost{ background:transparent; border-color:var(--line2); color:var(--ink); font-weight:500; }
+      .btn:disabled{ opacity:.45; cursor:not-allowed; }
+      .btn.small{ padding:4px 12px; min-height:2.25rem; font-size:15px; }
+      .net-pill{
+        font-size:13px; font-weight:700; padding:5px 10px; border-radius:999px;
+        border:1px solid var(--line2); color:var(--muted); white-space:nowrap;
+      }
+      .net-pill.on{ color:var(--ok); border-color:var(--ok); }
+      .turn-banner{
+        text-align:center; font-family:"Cinzel", serif; font-weight:700; font-size:18px;
+        padding:9px 12px; border-radius:10px; margin:12px 0; border:1.5px solid var(--line2);
+        background:var(--panel);
+      }
+      .turn-banner.mine{ border-color:var(--gold); background:var(--gold-soft); }
+      .actions-row{ display:flex; gap:10px; flex-wrap:wrap; margin-top:16px; }
+      .actions-row .btn{ flex:1; min-width:130px; }
+
+      /* ---------- setup ---------- */
+      .panel{ background:var(--panel); border:1.5px solid var(--line); border-radius:14px; padding:18px; box-shadow:var(--shadow); }
+      .panel h3{ font-size:17px; margin-bottom:10px; }
+      .field{ margin-bottom:12px; }
+      .field label{ display:block; font-weight:700; font-size:14.5px; margin-bottom:4px; }
+      .field input{
+        width:100%; font:inherit; padding:9px 12px; border-radius:9px;
+        border:1.5px solid var(--line2); background:var(--bg); color:var(--ink);
+      }
+      .field input.code{ text-transform:uppercase; letter-spacing:.35em; font-weight:700; text-align:center; font-size:20px; }
+      .mode-tabs{ display:flex; gap:8px; margin-bottom:16px; }
+      .mode-tabs button{
+        flex:1; font:inherit; font-weight:700; font-size:14.5px; cursor:pointer;
+        padding:8px 4px; border-radius:9px; border:1.5px solid var(--line2);
+        background:transparent; color:var(--muted);
+      }
+      .mode-tabs button.sel{ background:var(--green); border-color:var(--green); color:#fdfaf1; }
+      @media (prefers-color-scheme: dark){ .mode-tabs button.sel{ color:#0f150e; } }
+      .room-code{
+        font-family:"Cinzel", serif; font-size:42px; font-weight:700; letter-spacing:.3em;
+        text-align:center; color:var(--gold); margin:8px 0 2px; text-indent:.3em;
+      }
+      .waiting-note{ text-align:center; color:var(--muted); }
+      .pulse{ animation:pulse 1.6s ease-in-out infinite; }
+      @keyframes pulse{ 0%,100%{opacity:1} 50%{opacity:.45} }
+      @media (prefers-reduced-motion: reduce){ .pulse{ animation:none; } }
+      .err{ color:var(--danger); font-weight:700; }
+
+      /* ---------- duel board ---------- */
+      .heroes{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px; }
+      .hero-card{ border-radius:12px; padding:10px 12px; border:1.5px solid var(--line2); background:var(--panel); }
+      .hero-card.p1{ border-color:var(--p1); } .hero-card.p2{ border-color:var(--p2); }
+      .hero-card .hname{ font-family:"Cinzel", serif; font-weight:700; font-size:15px; display:flex; justify-content:space-between; gap:6px; }
+      .hero-card .hname .you{ font-family:"Alegreya Sans",sans-serif; font-size:12px; font-weight:700; color:var(--gold); text-transform:uppercase; letter-spacing:.05em; }
+      .hpbar{ height:12px; border-radius:6px; background:var(--bg2); border:1px solid var(--line2); overflow:hidden; margin:7px 0 4px; }
+      .hpbar i{ display:block; height:100%; transition:width .45s ease; }
+      .p1 .hpbar i{ background:var(--p1); } .p2 .hpbar i{ background:var(--p2); }
+      .hptext{ font-size:14px; color:var(--muted); display:flex; justify-content:space-between; }
+      .shield-on{ color:var(--gold); font-weight:700; }
+      .track-wrap{ background:var(--panel); border:1.5px solid var(--line); border-radius:14px; padding:14px 12px 10px; box-shadow:var(--shadow); }
+      .track{ display:grid; grid-template-columns:repeat(9, 1fr); gap:5px; }
+      .tile{
+        aspect-ratio:1/1.15; border-radius:8px; border:1.5px solid var(--line);
+        background:var(--panel2); display:flex; align-items:center; justify-content:center; position:relative;
+      }
+      .tile.tower1{ border-color:var(--p1); background:var(--p1soft); }
+      .tile.tower2{ border-color:var(--p2); background:var(--p2soft); }
+      .token{ width:82%; max-width:44px; aspect-ratio:1; border-radius:50%; display:flex; align-items:center; justify-content:center; box-shadow:0 2px 6px rgba(0,0,0,.3); }
+      .token svg{ width:62%; height:62%; }
+      .token.t1{ background:var(--p1); } .token.t2{ background:var(--p2); }
+      .track-labels{ display:flex; justify-content:space-between; font-size:12.5px; color:var(--muted); margin-top:7px; font-weight:700; }
+      .dist-note{ text-align:center; color:var(--muted); font-size:14.5px; margin-top:6px; }
+      .dist-note b{ color:var(--ink); }
+      .hand-title{ font-family:"Cinzel", serif; font-weight:700; font-size:16px; margin:18px 0 8px; }
+      .hand{ display:grid; grid-template-columns:repeat(3, 1fr); gap:9px; }
+      @media (max-width:430px){ .hand{ grid-template-columns:1fr; } .hand .card{ flex-direction:row; } }
+      .card{
+        font:inherit; text-align:left; cursor:pointer; border-radius:12px; padding:11px 12px;
+        background:var(--panel); border:1.5px solid var(--line2); color:var(--ink);
+        display:flex; flex-direction:column; gap:3px; box-shadow:var(--shadow); min-height:104px;
+      }
+      .card svg{ width:24px; height:24px; stroke:var(--gold); }
+      .card .cname{ font-weight:700; font-size:15.5px; }
+      .card .cdesc{ font-size:13.5px; color:var(--muted); line-height:1.35; }
+      .card:disabled{ opacity:.48; cursor:not-allowed; box-shadow:none; }
+      .card:not(:disabled):active{ transform:scale(.98); }
+      .hand-note{ font-size:14px; color:var(--muted); margin-top:8px; }
+      .opp-hand{ font-size:14.5px; color:var(--muted); margin-top:10px; }
+      .log{
+        margin-top:18px; background:var(--panel2); border:1px solid var(--line); border-radius:12px; padding:12px 16px;
+      }
+      .log h3{ font-size:15px; margin-bottom:6px; }
+      .log ul{ margin:0; padding-left:18px; }
+      .log li{ font-size:15px; margin:3px 0; }
+      .die{
+        display:inline-flex; align-items:center; justify-content:center; width:22px; height:22px;
+        border:1.5px solid var(--gold); border-radius:6px; font-weight:700; font-size:14px; color:var(--gold);
+        vertical-align:-5px; margin:0 2px;
+      }
+      .winner-banner{
+        text-align:center; border-radius:14px; padding:20px 16px; margin-bottom:14px;
+        border:2px solid var(--gold); background:var(--gold-soft);
+      }
+      .winner-banner h3{ font-size:23px; }
+      .winner-banner p{ margin:4px 0 0; }
+
+      /* ---------- connect four ---------- */
+      .c4-board{
+        background:var(--green); border-radius:16px; padding:10px; box-shadow:var(--shadow);
+        display:grid; grid-template-columns:repeat(7,1fr); gap:6px; max-width:460px; margin:0 auto;
+      }
+      @media (prefers-color-scheme: dark){ .c4-board{ background:#274435; } }
+      .c4-col{ display:flex; flex-direction:column; gap:6px; }
+      .c4-drop{
+        font:inherit; cursor:pointer; border:none; border-radius:8px; min-height:2.4rem;
+        background:rgba(255,255,255,.16); color:#fdfaf1; font-weight:700; font-size:17px; padding:2px 0;
+      }
+      .c4-drop:disabled{ opacity:.3; cursor:not-allowed; }
+      .cell{ aspect-ratio:1; border-radius:50%; background:var(--bg); box-shadow:inset 0 2px 5px rgba(0,0,0,.35); }
+      .cell.f1{ background:radial-gradient(circle at 35% 32%, #ffe9a8, var(--p1) 68%); box-shadow:inset 0 -3px 6px rgba(0,0,0,.3); }
+      .cell.f2{ background:radial-gradient(circle at 35% 32%, #f3b7bf, var(--p2) 68%); box-shadow:inset 0 -3px 6px rgba(0,0,0,.3); }
+      .cell.win{ outline:3px solid var(--gold); outline-offset:1px; }
+      .c4-legend{ display:flex; justify-content:center; gap:22px; margin-top:12px; font-weight:700; font-size:15px; }
+      .dot{ display:inline-block; width:15px; height:15px; border-radius:50%; vertical-align:-2px; margin-right:6px; }
+      .dot.d1{ background:var(--p1); } .dot.d2{ background:var(--p2); }
+
+      /* ---------- overlays ---------- */
+      #handoff{
+        position:fixed; inset:0; z-index:40; display:flex; align-items:center; justify-content:center;
+        background:rgba(10,14,8,.88); padding:20px;
+      }
+      #handoff[hidden]{ display:none; }
+      .handoff-box{ background:var(--panel); border:2px solid var(--gold); border-radius:16px; padding:26px 22px; text-align:center; max-width:380px; width:100%; }
+      .handoff-box h3{ font-size:21px; margin-bottom:8px; }
+      .handoff-box p{ color:var(--muted); margin:0 0 16px; }
+      #toast{
+        position:fixed; left:50%; bottom:22px; transform:translateX(-50%); z-index:50;
+        background:var(--ink); color:var(--bg); font-weight:700; font-size:15px;
+        padding:11px 18px; border-radius:999px; box-shadow:var(--shadow); max-width:92vw; text-align:center;
+      }
+      #toast[hidden]{ display:none; }
+      .sr{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
+    </style>
+  </head>
+  <body>
+    <main id="app">
+      <!-- ================= HOME ================= -->
+      <section id="screen-home">
+        <h1 style="font-size:27px;">Game Night for Two</h1>
+        <p class="lede">Two light games to play together — take turns on one device, or play from two different devices with a room code.</p>
+        <div class="rule"></div>
+
+        <button class="game-pick" id="pick-duel">
+          <h2>Duel of the Two Towers</h2>
+          <p>A board duel in the spirit of the legendary ring tale. Two heroes face off in a narrow valley: advance, slash, shoot, and cast spells with the cards in your hand. Drain your rival's health before yours runs out.</p>
+          <span class="tag">Cards + board &middot; ~10 min</span>
+        </button>
+
+        <button class="game-pick" id="pick-c4">
+          <h2>Four in a Row</h2>
+          <p>Drop coins onto the board and line up four in a row — across, down, or diagonally — before your partner does.</p>
+          <span class="tag">Quick strategy &middot; ~5 min</span>
+        </button>
+
+        <div class="howto">
+          <h3>How to play from two devices</h3>
+          <p>1. One person picks a game, then taps <b>Create Room</b> — a 4-letter code appears.</p>
+          <p>2. Their partner opens this page on their own device, picks the same game, then taps <b>Join Room</b> and enters the code.</p>
+          <p>3. The game syncs automatically. The room creator plays as player one.</p>
+        </div>
+      </section>
+
+      <!-- ================= GAME ================= -->
+      <section id="screen-game" hidden>
+        <div class="game-top">
+          <button class="btn ghost small" id="btn-back">&larr; Menu</button>
+          <h2 id="game-title"></h2>
+          <span class="net-pill" id="net-pill">One device</span>
+        </div>
+        <div id="setup-area"></div>
+        <div id="play-area"></div>
+      </section>
+    </main>
+
+    <div id="handoff" hidden>
+      <div class="handoff-box">
+        <h3 id="handoff-title">Next turn</h3>
+        <p>Hand over the device — the other player's cards stay hidden during the switch.</p>
+        <button class="btn" id="handoff-btn" style="width:100%;">Ready, let's go</button>
+      </div>
+    </div>
+    <div id="toast" hidden></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/peerjs@1/dist/peerjs.min.js"></script>
+    <script>
+    'use strict';
+    /* ============================================================
+       Games for Two — two games, one device or two devices
+       (WebRTC via PeerJS, the room creator owns the game state).
+       ============================================================ */
+    var $ = function(s){ return document.querySelector(s); };
+    function rand(n){ return Math.floor(Math.random()*n); }
+    function shuffle(a){ for(var i=a.length-1;i>0;i--){ var j=rand(i+1); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+    function clone(o){ return JSON.parse(JSON.stringify(o)); }
+    var toastTimer = null;
+    function toast(msg, ms){
+      var t = $('#toast'); t.textContent = msg; t.hidden = false;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function(){ t.hidden = true; }, ms || 3400);
+    }
+
+    /* ---------------- session ---------------- */
+    var S = {
+      screen: 'home',
+      game: null,            // 'duel' | 'c4'
+      phase: 'setup',        // 'setup' | 'waiting' | 'playing'
+      setupMode: 'local',    // 'local' | 'host' | 'join'
+      mode: 'local',         // 'local' | 'host' | 'guest'
+      myPlayer: 1,
+      names: { 1: 'Ben', 2: 'Shofia' },
+      myName: 'Ben',
+      joinCode: '',
+      code: null,
+      guestJoined: false,
+      connected: false,
+      state: null,
+      handoff: 0,
+      netError: ''
+    };
+
+    var HEROES = { 1: 'Guardian of Light', 2: 'Prince of Shadows' };
+    var GAME_TITLES = { duel: 'Duel of the Two Towers', c4: 'Four in a Row' };
+
+    /* ============================================================
+       GAME 1 — DUEL DUA MENARA
+       ============================================================ */
+    var CARD_DEFS = {
+      maju:    { name:'Advance',   desc:'Move 1 step closer to your rival.', icon:'<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h14M13 6l6 6-6 6"/></svg>' },
+      mundur:  { name:'Retreat', desc:'Move 1 step away from your rival.', icon:'<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H6M11 6l-6 6 6 6"/></svg>' },
+      lompat:  { name:'Leap',       desc:'Move 2 steps closer to your rival.', icon:'<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h9M7 6l5 6-5 6M13 12h9M18 6l5 6-5 6" transform="scale(0.92) translate(1,1)"/></svg>' },
+      pedang:  { name:'Sword Slash', desc:'Range 1 — attack 4 + die (0–2).', icon:'<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20L16.5 7.5M14 4l6 6-3.5 1.5L15 8zM4 14l6 6M7 13l4 4"/></svg>' },
+      panah:   { name:'Forest Bow',    desc:'Range 3 or more — attack 3 + die (0–1).', icon:'<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3c-4 3-4 15 0 18M17 3v18M17 12H5M8 9l-3 3 3 3"/></svg>' },
+      sihir:   { name:'Storm Magic',    desc:'Attack 2 at any range. Cannot be blocked by a shield.', icon:'<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h6l-1 8 9-12h-6z"/></svg>' },
+      perisai: { name:'Shield',        desc:'Blocks your rival\'s entire next attack.', icon:'<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/></svg>' },
+      lembas:  { name:'Waybread',desc:'Restore 4 health.', icon:'<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19C5 10 12 4 20 4c0 8-5 15-14 15zM5 19c2-5 6-9 10-11"/></svg>' }
+    };
+    var DECK_RECIPE = ['maju','maju','maju','maju','maju','maju','maju',
+      'mundur','mundur','mundur','mundur','lompat','lompat','lompat','lompat',
+      'pedang','pedang','pedang','pedang','pedang','pedang','pedang',
+      'panah','panah','panah','panah','panah','panah',
+      'sihir','sihir','sihir','sihir','perisai','perisai','perisai','perisai',
+      'lembas','lembas','lembas','lembas'];
+    var MAXHP = 20;
+
+    function duelCreate(){
+      var deck = shuffle(DECK_RECIPE.slice());
+      var st = {
+        pos: {1:1, 2:7}, hp: {1:MAXHP, 2:MAXHP}, shield: {1:false, 2:false},
+        hand: {1:[], 2:[]}, deck: deck, discard: [], turn: 1, winner: 0, log: []
+      };
+      for (var k=0;k<3;k++){ st.hand[1].push(st.deck.pop()); st.hand[2].push(st.deck.pop()); }
+      st.log.push('The duel begins. ' + S.names[1] + ' (Light) faces ' + S.names[2] + ' (Shadow).');
+      return st;
+    }
+    function duelDist(st){ return Math.abs(st.pos[1]-st.pos[2]); }
+    function duelDraw(st, p, n){
+      for (var i=0;i<n;i++){
+        if (!st.deck.length){
+          if (!st.discard.length) return;
+          st.deck = shuffle(st.discard); st.discard = [];
+        }
+        st.hand[p].push(st.deck.pop());
+      }
+    }
+    function duelPlayable(st, p, card){
+      var d = duelDist(st), foe = 3-p;
+      switch(card){
+        case 'maju': case 'lompat': return d > 1;
+        case 'mundur': return p===1 ? st.pos[1] > 0 : st.pos[2] < 8;
+        case 'pedang': return d === 1;
+        case 'panah': return d >= 3;
+        case 'sihir': return true;
+        case 'perisai': return !st.shield[p];
+        case 'lembas': return st.hp[p] < MAXHP;
+      }
+      return false;
+    }
+    function duelDamage(st, atk, def, amount, cardName, dieVal, pierce){
+      if (st.shield[def] && !pierce){
+        st.shield[def] = false;
+        st.log.push(S.names[def] + ' blocks ' + S.names[atk] + "'s " + cardName + ' with a shield!');
+        return;
+      }
+      st.hp[def] = Math.max(0, st.hp[def] - amount);
+      st.log.push(S.names[atk] + ' attacks with ' + cardName + ' — ' + S.names[def] +
+        ' takes ' + amount + ' damage' + (dieVal !== null ? ' (die: ' + dieVal + ')' : '') + '.');
+      if (st.hp[def] <= 0) st.winner = atk;
+    }
+    function duelApply(st, p, move){
+      if (st.winner || st.turn !== p) return false;
+      var foe = 3 - p, d = duelDist(st);
+      if (move.type === 'swap'){
+        while (st.hand[p].length) st.discard.push(st.hand[p].pop());
+        duelDraw(st, p, 3);
+        st.log.push(S.names[p] + ' swaps their entire hand.');
+      } else if (move.type === 'card'){
+        var idx = move.idx, card = st.hand[p][idx];
+        if (!card || !duelPlayable(st, p, card)) return false;
+        st.hand[p].splice(idx, 1); st.discard.push(card);
+        var dir = p === 1 ? 1 : -1;
+        switch(card){
+          case 'maju': st.pos[p] += dir * 1; st.log.push(S.names[p] + ' steps forward.'); break;
+          case 'mundur': st.pos[p] -= dir * 1; st.log.push(S.names[p] + ' steps back.'); break;
+          case 'lompat': st.pos[p] += dir * Math.min(2, d - 1); st.log.push(S.names[p] + ' leaps closer.'); break;
+          case 'pedang': { var dv = rand(3); duelDamage(st, p, foe, 4 + dv, 'Sword Slash', dv, false); break; }
+          case 'panah': { var dv2 = rand(2); duelDamage(st, p, foe, 3 + dv2, 'Forest Bow', dv2, false); break; }
+          case 'sihir': duelDamage(st, p, foe, 2, 'Storm Magic', null, true); break;
+          case 'perisai': st.shield[p] = true; st.log.push(S.names[p] + ' raises a shield.'); break;
+          case 'lembas': st.hp[p] = Math.min(MAXHP, st.hp[p] + 4); st.log.push(S.names[p] + ' eats waybread and recovers 4 health.'); break;
+        }
+        if (!st.winner) duelDraw(st, p, 3 - st.hand[p].length);
+      } else return false;
+      if (st.winner){
+        st.log.push(S.names[st.winner] + ' wins the duel!');
+      } else {
+        st.turn = foe;
+      }
+      return true;
+    }
+    function duelSanitize(st, viewer){
+      var c = clone(st);
+      var foe = 3 - viewer;
+      c.hand[foe] = c.hand[foe].map(function(){ return '?'; });
+      c.deckCount = c.deck.length; delete c.deck;
+      return c;
+    }
+    function tokenSVG(p){
+      if (p === 1) return '<svg viewBox="0 0 24 24" fill="#fdfaf1"><path d="M12 2l2.4 6.2L21 9l-5 4.4 1.6 6.6L12 16.7 6.4 20 8 13.4 3 9l6.6-.8z"/></svg>';
+      return '<svg viewBox="0 0 24 24" fill="#fdfaf1"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4 7 7 0 0 0 20 14.5z"/></svg>';
+    }
+    function duelRender(st, viewer, interactive){
+      var html = '';
+      if (st.winner){
+        html += '<div class="winner-banner"><h3>' + esc(S.names[st.winner]) + ' wins!</h3>' +
+          '<p>' + esc(HEROES[st.winner]) + ' claims victory in the Valley of the Two Towers.</p></div>';
+      }
+      html += '<div class="heroes">';
+      [1,2].forEach(function(p){
+        var pct = Math.round(st.hp[p] / MAXHP * 100);
+        html += '<div class="hero-card p' + p + '"><div class="hname"><span>' + esc(S.names[p]) + '</span>' +
+          (viewer === p && S.mode !== 'local' ? '<span class="you">You</span>' : '') + '</div>' +
+          '<div style="font-size:13px;color:var(--muted)">' + HEROES[p] + '</div>' +
+          '<div class="hpbar"><i style="width:' + pct + '%"></i></div>' +
+          '<div class="hptext"><span>Health ' + st.hp[p] + '/' + MAXHP + '</span>' +
+          (st.shield[p] ? '<span class="shield-on">Shield up</span>' : '<span></span>') + '</div></div>';
+      });
+      html += '</div>';
+      html += '<div class="track-wrap"><div class="track">';
+      for (var i=0;i<9;i++){
+        var cls = 'tile' + (i===0 ? ' tower1' : '') + (i===8 ? ' tower2' : '');
+        var inner = '';
+        if (st.pos[1] === i) inner = '<div class="token t1">' + tokenSVG(1) + '</div>';
+        if (st.pos[2] === i) inner = '<div class="token t2">' + tokenSVG(2) + '</div>';
+        html += '<div class="' + cls + '">' + inner + '</div>';
+      }
+      html += '</div><div class="track-labels"><span>Tower of Light</span><span>Tower of Shadow</span></div>' +
+        '<div class="dist-note">Distance between the heroes: <b>' + duelDist(st) + ' steps</b></div></div>';
+
+      var myTurn = !st.winner && st.turn === viewer && interactive;
+      var hand = st.hand[viewer] || [];
+      html += '<div class="hand-title">' + (S.mode === 'local' ? esc(S.names[viewer]) + "'s cards" : 'Your cards') + '</div><div class="hand">';
+      hand.forEach(function(card, idx){
+        if (card === '?'){ html += '<div class="card"><span class="cname">Hidden card</span></div>'; return; }
+        var def = CARD_DEFS[card];
+        var ok = myTurn && duelPlayable(st, viewer, card);
+        html += '<button class="card" data-card="' + idx + '"' + (ok ? '' : ' disabled') + '>' + def.icon +
+          '<span class="cname">' + def.name + '</span><span class="cdesc">' + def.desc + '</span></button>';
+      });
+      html += '</div>';
+      if (myTurn){
+        html += '<div class="actions-row"><button class="btn secondary" id="btn-swap">Swap all cards (end turn)</button></div>';
+      }
+      var foeHand = st.hand[3-viewer] || [];
+      html += '<p class="opp-hand">Cards in ' + esc(S.names[3-viewer]) + "'s hand: <b>" + foeHand.length + '</b> &middot; Cards left in deck: <b>' + (st.deck ? st.deck.length : st.deckCount) + '</b></p>';
+      var logs = st.log.slice(-6).reverse();
+      html += '<div class="log"><h3>Duel log</h3><ul>' + logs.map(function(l){ return '<li>' + esc(l) + '</li>'; }).join('') + '</ul></div>';
+      return html;
+    }
+
+    /* ============================================================
+       GAME 2 — EMPAT SEJAJAR
+       ============================================================ */
+    function c4Create(){
+      return { board: new Array(42).fill(0), turn: 1, winner: 0, winCells: [], moves: 0 };
+    }
+    function c4Apply(st, p, move){
+      if (st.winner || st.turn !== p || move.type !== 'drop') return false;
+      var col = move.col;
+      if (col < 0 || col > 6) return false;
+      var row = -1;
+      for (var r = 5; r >= 0; r--){ if (st.board[r*7+col] === 0){ row = r; break; } }
+      if (row < 0) return false;
+      st.board[row*7+col] = p; st.moves++;
+      var win = c4Check(st.board, row, col, p);
+      if (win){ st.winner = p; st.winCells = win; }
+      else if (st.moves >= 42){ st.winner = 3; }
+      else st.turn = 3 - p;
+      return true;
+    }
+    function c4Check(b, row, col, p){
+      var dirs = [[0,1],[1,0],[1,1],[1,-1]];
+      for (var di=0; di<dirs.length; di++){
+        var dr = dirs[di][0], dc = dirs[di][1], cells = [[row,col]];
+        var r, c, i;
+        r=row+dr; c=col+dc;
+        while (r>=0 && r<6 && c>=0 && c<7 && b[r*7+c]===p){ cells.push([r,c]); r+=dr; c+=dc; }
+        r=row-dr; c=col-dc;
+        while (r>=0 && r<6 && c>=0 && c<7 && b[r*7+c]===p){ cells.push([r,c]); r-=dr; c-=dc; }
+        if (cells.length >= 4) return cells.map(function(x){ return x[0]*7+x[1]; });
+      }
+      return null;
+    }
+    function c4Render(st, viewer, interactive){
+      var html = '';
+      if (st.winner === 3){
+        html += '<div class="winner-banner"><h3>It\'s a draw!</h3><p>The board is full and nobody lined up four in a row.</p></div>';
+      } else if (st.winner){
+        html += '<div class="winner-banner"><h3>' + esc(S.names[st.winner]) + ' menang!</h3><p>Four coins lined up in a row.</p></div>';
+      }
+      var myTurn = !st.winner && st.turn === viewer && interactive;
+      html += '<div class="c4-board">';
+      for (var col=0; col<7; col++){
+        var full = st.board[col] !== 0;
+        html += '<div class="c4-col"><button class="c4-drop" data-col="' + col + '"' + (myTurn && !full ? '' : ' disabled') + ' aria-label="Drop in column ' + (col+1) + '">&#9660;</button>';
+        for (var r=0; r<6; r++){
+          var v = st.board[r*7+col];
+          var cls = 'cell' + (v ? ' f'+v : '') + (st.winCells.indexOf(r*7+col) >= 0 ? ' win' : '');
+          html += '<div class="' + cls + '"></div>';
+        }
+        html += '</div>';
+      }
+      html += '</div><div class="c4-legend"><span><span class="dot d1"></span>' + esc(S.names[1]) + '</span><span><span class="dot d2"></span>' + esc(S.names[2]) + '</span></div>';
+      return html;
+    }
+
+    /* ============================================================
+       Mesin permainan bersama (lokal / tuan rumah / tamu)
+       ============================================================ */
+    function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+    function createState(game){ return game === 'duel' ? duelCreate() : c4Create(); }
+    function applyMove(game, st, p, move){ return game === 'duel' ? duelApply(st, p, move) : c4Apply(st, p, move); }
+    function sanitizeFor(game, st, viewer){ return game === 'duel' ? duelSanitize(st, viewer) : clone(st); }
+
+    function currentViewer(){
+      if (S.mode === 'local') return S.state ? S.state.turn : 1;
+      return S.myPlayer;
+    }
+    function isInteractive(){
+      if (!S.state || S.state.winner) return false;
+      if (S.mode === 'local') return true;
+      if (S.mode === 'host') return S.guestJoined && S.state.turn === 1;
+      return S.connected && S.state.turn === 2;
+    }
+
+    function doMove(move){
+      if (!S.state) return;
+      if (S.mode === 'guest'){
+        if (S.state.turn !== S.myPlayer) return;
+        sendNet({ t:'move', move: move });
+        return;
+      }
+      var player = S.mode === 'host' ? 1 : S.state.turn;
+      if (S.mode === 'host' && !S.guestJoined){ toast('Your rival hasn\'t joined yet. Share the room code first.'); return; }
+      var before = S.state.turn;
+      if (!applyMove(S.game, S.state, player, move)) return;
+      if (S.mode === 'host') pushState();
+      if (S.mode === 'local' && !S.state.winner && S.state.turn !== before) S.handoff = S.state.turn;
+      renderAll();
+    }
+    function doRestart(){
+      if (S.mode === 'guest'){ sendNet({ t:'restart' }); toast('Rematch request sent.'); return; }
+      S.state = createState(S.game);
+      S.handoff = 0;
+      if (S.mode === 'host') pushState();
+      renderAll();
+    }
+
+    /* ============================================================
+       Jaringan — PeerJS
+       ============================================================ */
+    var PREFIX = 'bolobum-gb-';
+    var peer = null, conn = null;
+    function makeCode(){
+      var A = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', c = '';
+      for (var i=0;i<4;i++) c += A[rand(A.length)];
+      return c;
+    }
+    function sendNet(m){ if (conn && conn.open) conn.send(m); }
+    function pushState(){
+      if (!S.state) return;
+      sendNet({ t:'state', game: S.game, state: sanitizeFor(S.game, S.state, 2), names: S.names });
+    }
+    function netCleanup(){
+      try { if (conn) conn.close(); } catch(e){}
+      try { if (peer) peer.destroy(); } catch(e){}
+      conn = null; peer = null;
+      S.connected = false; S.guestJoined = false;
+    }
+    function netFail(msg){
+      S.netError = msg;
+      netCleanup();
+      if (S.phase === 'waiting'){ S.phase = 'setup'; }
+      renderAll();
+      toast(msg, 5000);
+    }
+    function wireConn(){
+      conn.on('open', function(){
+        S.connected = true; S.netError = '';
+        if (S.mode === 'guest'){
+          S.names[S.myPlayer] = S.myName;
+          sendNet({ t:'join', name: S.myName });
+          toast('Connected to the room. Waiting for the game to start…');
+        }
+        renderAll();
+      });
+      conn.on('data', onNetData);
+      conn.on('close', function(){
+        S.connected = false;
+        if (S.screen === 'game' && S.mode !== 'local') toast('Connection lost. Your rival left the game.', 5000);
+        renderAll();
+      });
+      conn.on('error', function(){ /* ditangani peer error */ });
+    }
+    function onNetData(m){
+      if (!m || !m.t) return;
+      if (S.mode === 'host'){
+        if (m.t === 'join'){
+          S.names[2] = (m.name || 'Player 2').slice(0, 20);
+          S.guestJoined = true;
+          S.phase = 'playing';
+          pushState();
+          toast(S.names[2] + ' joined. Let the game begin!');
+          renderAll();
+        } else if (m.t === 'move'){
+          if (S.state && applyMove(S.game, S.state, 2, m.move)){ pushState(); renderAll(); }
+        } else if (m.t === 'restart'){
+          S.state = createState(S.game); pushState(); renderAll();
+        }
+      } else if (S.mode === 'guest'){
+        if (m.t === 'state'){
+          if (S.game !== m.game){ S.game = m.game; $('#game-title').textContent = GAME_TITLES[S.game]; }
+          S.state = m.state; S.names = m.names;
+          S.phase = 'playing';
+          renderAll();
+        } else if (m.t === 'full'){
+          netFail('That room is already full (two players are in).');
+        }
+      }
+    }
+    function hostRoom(){
+      if (typeof Peer === 'undefined'){ netFail('Online mode failed to load. Check your internet connection and reload the page.'); return; }
+      netCleanup();
+      S.mode = 'host'; S.myPlayer = 1;
+      S.names[1] = S.myName;
+      S.code = makeCode();
+      S.state = createState(S.game);
+      S.phase = 'waiting'; S.netError = '';
+      renderAll();
+      try {
+        peer = new Peer(PREFIX + S.code);
+      } catch(e){ netFail('Online mode is not available in this browser.'); return; }
+      peer.on('open', function(){ renderAll(); });
+      peer.on('connection', function(c){
+        if (conn){ c.on('open', function(){ try{ c.send({ t:'full' }); }catch(e){} setTimeout(function(){ try{ c.close(); }catch(e){} }, 400); }); return; }
+        conn = c; wireConn();
+      });
+      peer.on('error', function(err){
+        if (err && err.type === 'unavailable-id'){
+          // kode kebetulan bentrok — coba kode lain
+          try { peer.destroy(); } catch(e){}
+          S.code = makeCode();
+          peer = new Peer(PREFIX + S.code);
+          peer.on('connection', function(c2){ if (conn){ return; } conn = c2; wireConn(); });
+          renderAll();
+          return;
+        }
+        if (S.phase === 'waiting' && !S.guestJoined) netFail('Could not create the room. Check your internet connection and try again.');
+      });
+      peer.on('disconnected', function(){ try { peer.reconnect(); } catch(e){} });
+    }
+    function joinRoom(){
+      if (typeof Peer === 'undefined'){ netFail('Online mode failed to load. Check your internet connection and reload the page.'); return; }
+      var code = (S.joinCode || '').trim().toUpperCase();
+      if (code.length !== 4){ toast('Enter the 4-letter room code.'); return; }
+      netCleanup();
+      S.mode = 'guest'; S.myPlayer = 2; S.code = code; S.netError = '';
+      S.phase = 'waiting';
+      renderAll();
+      try { peer = new Peer(); } catch(e){ netFail('Online mode is not available in this browser.'); return; }
+      peer.on('open', function(){
+        conn = peer.connect(PREFIX + code, { reliable: true });
+        wireConn();
+      });
+      peer.on('error', function(err){
+        if (err && err.type === 'peer-unavailable') netFail('No room found with code ' + code + '. Double-check the code.');
+        else if (S.phase === 'waiting') netFail('Could not connect. Check your internet connection and try again.');
+      });
+    }
+    function leaveOnline(silent){
+      netCleanup();
+      S.mode = 'local'; S.phase = 'setup'; S.state = null; S.code = null; S.handoff = 0;
+      if (!silent) renderAll();
+    }
+
+    /* ============================================================
+       Render
+       ============================================================ */
+    function showScreen(){
+      $('#screen-home').hidden = S.screen !== 'home';
+      $('#screen-game').hidden = S.screen !== 'game';
+    }
+    function renderNetPill(){
+      var pill = $('#net-pill');
+      if (S.mode === 'local'){ pill.textContent = 'One device'; pill.className = 'net-pill'; }
+      else if (S.mode === 'host'){
+        pill.textContent = S.guestJoined ? 'Online • Connected' : 'Online • Code ' + (S.code || '…');
+        pill.className = 'net-pill' + (S.guestJoined ? ' on' : '');
+      } else {
+        pill.textContent = S.connected ? 'Online • Connected' : 'Online • Connecting…';
+        pill.className = 'net-pill' + (S.connected ? ' on' : '');
+      }
+    }
+    function renderSetup(){
+      var area = $('#setup-area');
+      if (S.phase === 'playing'){ area.innerHTML = ''; return; }
+      if (S.phase === 'waiting'){
+        if (S.mode === 'host'){
+          area.innerHTML = '<div class="panel"><h3>Room created — share this code with your partner</h3>' +
+            '<div class="room-code">' + esc(S.code || '····') + '</div>' +
+            '<p class="waiting-note pulse">Waiting for your rival to join…</p>' +
+            '<p class="waiting-note">Your partner opens this page, picks the same game, then taps <b>Join Room</b> and enters the code above.</p>' +
+            '<div class="actions-row"><button class="btn ghost" id="btn-cancel-room">Cancel room</button></div></div>';
+        } else {
+          area.innerHTML = '<div class="panel"><h3 class="pulse" style="text-align:center;">Connecting to room ' + esc(S.code || '') + '…</h3>' +
+            '<p class="waiting-note">Make sure the room creator is still waiting on their device.</p>' +
+            '<div class="actions-row"><button class="btn ghost" id="btn-cancel-room">Cancel</button></div></div>';
+        }
+        var cb = $('#btn-cancel-room');
+        if (cb) cb.addEventListener('click', function(){ leaveOnline(); });
+        return;
+      }
+      // phase setup
+      var tabs = '<div class="mode-tabs">' +
+        '<button data-mode="local" class="' + (S.setupMode==='local' ? 'sel' : '') + '">One Device</button>' +
+        '<button data-mode="host" class="' + (S.setupMode==='host' ? 'sel' : '') + '">Create Room</button>' +
+        '<button data-mode="join" class="' + (S.setupMode==='join' ? 'sel' : '') + '">Join Room</button></div>';
+      var body = '';
+      if (S.setupMode === 'local'){
+        body = '<div class="field"><label for="in-n1">Player 1 name (Light / gold coin)</label><input id="in-n1" maxlength="20" value="' + esc(S.names[1]) + '"></div>' +
+          '<div class="field"><label for="in-n2">Player 2 name (Shadow / red coin)</label><input id="in-n2" maxlength="20" value="' + esc(S.names[2]) + '"></div>' +
+          '<p style="color:var(--muted);font-size:15px;margin:4px 0 12px;">Take turns on this device. In Duel of the Two Towers, cards are hidden at every turn change.</p>' +
+          '<button class="btn" id="btn-start-local" style="width:100%;">Start playing</button>';
+      } else if (S.setupMode === 'host'){
+        body = '<div class="field"><label for="in-myname">Your name</label><input id="in-myname" maxlength="20" value="' + esc(S.myName) + '"></div>' +
+          '<p style="color:var(--muted);font-size:15px;margin:4px 0 12px;">You create the room and play as player 1. Share the 4-letter code that appears with your partner.</p>' +
+          '<button class="btn" id="btn-create-room" style="width:100%;">Create room</button>';
+      } else {
+        body = '<div class="field"><label for="in-myname">Your name</label><input id="in-myname" maxlength="20" value="' + esc(S.myName) + '"></div>' +
+          '<div class="field"><label for="in-code">Room code from your partner</label><input id="in-code" class="code" maxlength="4" autocomplete="off" autocapitalize="characters" value="' + esc(S.joinCode) + '"></div>' +
+          '<button class="btn" id="btn-join-room" style="width:100%;">Join room</button>';
+      }
+      if (S.netError) body += '<p class="err" style="margin:12px 0 0;">' + esc(S.netError) + '</p>';
+      area.innerHTML = '<div class="panel"><h3>Set up the game</h3>' + tabs + body + '</div>';
+
+      area.querySelectorAll('.mode-tabs button').forEach(function(b){
+        b.addEventListener('click', function(){ S.setupMode = b.getAttribute('data-mode'); renderSetup(); });
+      });
+      var n1 = $('#in-n1'), n2 = $('#in-n2'), mn = $('#in-myname'), cd = $('#in-code');
+      if (n1) n1.addEventListener('input', function(){ S.names[1] = n1.value; });
+      if (n2) n2.addEventListener('input', function(){ S.names[2] = n2.value; });
+      if (mn) mn.addEventListener('input', function(){ S.myName = mn.value; });
+      if (cd) cd.addEventListener('input', function(){ S.joinCode = cd.value.toUpperCase(); cd.value = S.joinCode; });
+      var sl = $('#btn-start-local');
+      if (sl) sl.addEventListener('click', function(){
+        S.names[1] = (S.names[1] || 'Player 1').trim() || 'Player 1';
+        S.names[2] = (S.names[2] || 'Player 2').trim() || 'Player 2';
+        S.mode = 'local'; S.state = createState(S.game); S.phase = 'playing'; S.handoff = 0;
+        renderAll();
+      });
+      var cr = $('#btn-create-room');
+      if (cr) cr.addEventListener('click', function(){
+        S.myName = (S.myName || 'Player 1').trim() || 'Player 1';
+        hostRoom();
+      });
+      var jr = $('#btn-join-room');
+      if (jr) jr.addEventListener('click', function(){
+        S.myName = (S.myName || 'Player 2').trim() || 'Player 2';
+        joinRoom();
+      });
+    }
+    function renderPlay(){
+      var area = $('#play-area');
+      if (S.phase !== 'playing' || !S.state){ area.innerHTML = ''; return; }
+      var st = S.state, viewer = currentViewer(), interactive = isInteractive();
+      var html = '';
+      // banner giliran
+      if (!st.winner){
+        var mine = (S.mode === 'local') || st.turn === S.myPlayer;
+        var label;
+        if (S.mode === 'local') label = esc(S.names[st.turn]) + "'s turn";
+        else if (S.mode === 'host' && !S.guestJoined) label = 'Waiting for your rival to join…';
+        else label = mine ? 'Your turn, ' + esc(S.names[S.myPlayer]) + '!' : 'Waiting for ' + esc(S.names[st.turn]) + '…';
+        html += '<div class="turn-banner' + (mine && (S.mode !== 'host' || S.guestJoined) ? ' mine' : '') + '">' + label + '</div>';
+      }
+      html += S.game === 'duel' ? duelRender(st, viewer, interactive) : c4Render(st, viewer, interactive);
+      html += '<div class="actions-row"><button class="btn secondary" id="btn-restart">Play again</button>' +
+        '<button class="btn ghost" id="btn-quit">Quit game</button></div>';
+      area.innerHTML = html;
+
+      area.querySelectorAll('[data-card]').forEach(function(b){
+        b.addEventListener('click', function(){ doMove({ type:'card', idx: parseInt(b.getAttribute('data-card'), 10) }); });
+      });
+      area.querySelectorAll('[data-col]').forEach(function(b){
+        b.addEventListener('click', function(){ doMove({ type:'drop', col: parseInt(b.getAttribute('data-col'), 10) }); });
+      });
+      var sw = $('#btn-swap');
+      if (sw) sw.addEventListener('click', function(){ doMove({ type:'swap' }); });
+      $('#btn-restart').addEventListener('click', doRestart);
+      $('#btn-quit').addEventListener('click', quitToSetup);
+    }
+    function renderHandoff(){
+      var h = $('#handoff');
+      if (S.mode === 'local' && S.phase === 'playing' && S.handoff && S.state && !S.state.winner && S.game === 'duel'){
+        $('#handoff-title').textContent = S.names[S.handoff] + "'s turn";
+        h.hidden = false;
+      } else h.hidden = true;
+    }
+    function renderAll(){
+      showScreen();
+      if (S.screen !== 'game') return;
+      renderNetPill();
+      renderSetup();
+      renderPlay();
+      renderHandoff();
+    }
+    function quitToSetup(){
+      if (S.mode !== 'local') leaveOnline(true);
+      S.mode = 'local'; S.phase = 'setup'; S.state = null; S.handoff = 0;
+      renderAll();
+    }
+    function openGame(game){
+      quitToSetupSilent();
+      S.game = game; S.screen = 'game';
+      $('#game-title').textContent = GAME_TITLES[game];
+      renderAll();
+    }
+    function quitToSetupSilent(){
+      netCleanup();
+      S.mode = 'local'; S.phase = 'setup'; S.state = null; S.handoff = 0; S.netError = '';
+    }
+
+    /* ---------------- wiring ---------------- */
+    $('#pick-duel').addEventListener('click', function(){ openGame('duel'); });
+    $('#pick-c4').addEventListener('click', function(){ openGame('c4'); });
+    $('#btn-back').addEventListener('click', function(){
+      quitToSetupSilent();
+      S.screen = 'home';
+      renderAll();
+    });
+    $('#handoff-btn').addEventListener('click', function(){ S.handoff = 0; renderAll(); });
+    renderAll();
+    </script>
+  </body>
+</html>
