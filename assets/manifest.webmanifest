@@ -1,0 +1,32 @@
+{
+  "background_color": "#0f150e",
+  "description": "Two light games to play together: Duel of the Two Towers and Four in a Row \u2014 on one device, or from two devices with a room code.",
+  "display": "standalone",
+  "icons": [
+    {
+      "purpose": "any",
+      "sizes": "192x192",
+      "src": "icon-192.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "any",
+      "sizes": "512x512",
+      "src": "icon-512.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "maskable",
+      "sizes": "512x512",
+      "src": "icon-maskable-512.png",
+      "type": "image/png"
+    }
+  ],
+  "lang": "en",
+  "name": "Game Night for Two",
+  "orientation": "portrait",
+  "scope": "../",
+  "short_name": "Game Night",
+  "start_url": "../",
+  "theme_color": "#0f150e"
+}
